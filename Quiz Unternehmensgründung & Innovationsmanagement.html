@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Unternehmensgründung &amp; Innovationsmanagement</title>
+  <style>
+    /* Grundlegende Layout‑Einstellungen */
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #ffffff;
+      /* Hintergrundbild als Fallback für den Fall, dass das Video nicht geladen werden kann */
+      background: #000 url('88b132e5-1f16-44dc-b594-7660a5db17ad.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Videohintergrund füllt die gesamte Seite und liegt hinter allen anderen Elementen */
+    #bgVideo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      z-index: -1;
+      object-fit: cover;
+      /* Kleine Transparenz, damit Texte und Felder besser lesbar bleiben */
+      opacity: 0.6;
+    }
+    h1, h2, h3, p {
+      margin: 0 0 1em 0;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #0066cc;
+      color: #fff;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #0050a0;
+    }
+    /* Container für die Startseite */
+    #startPage {
+      text-align: center;
+      width: 90%;
+      max-width: 700px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 10px;
+      display: none;
+    }
+    /* Fortschrittsbalken für das Gesamtergebnis */
+    .progressBarContainer {
+      width: 100%;
+      background-color: #333;
+      border-radius: 5px;
+      height: 24px;
+      margin: 12px 0;
+      position: relative;
+    }
+    .progressRemaining,
+    .progressCorrect,
+    .progressWrong {
+      position: absolute;
+      top: 0;
+      height: 100%;
+    }
+    .progressRemaining { background-color: #777; left: 0; }
+    .progressCorrect { background-color: #4caf50; left: 0; }
+    .progressWrong { background-color: #f44336; left: 0; }
+    /* Auswahlseite für die Einheiten */
+    #unitSelect {
+      display: none;
+      text-align: center;
+      width: 90%;
+      max-width: 700px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 10px;
+    }
+    #unitSelect button {
+      margin: 8px;
+    }
+    /* Ladebildschirm */
+    #loadingScreen {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      font-size: 2rem;
+    }
+    /* Quizcontainer */
+    #quizContainer {
+      display: none;
+      width: 90%;
+      max-width: 700px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 10px;
+    }
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+    .answers {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .answer {
+      margin: 8px 0;
+      padding: 10px;
+      background-color: #0050a0;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .answer:hover {
+      background-color: #0066cc;
+    }
+    /* Fortschrittsbalken für die aktuelle Runde */
+    #roundProgress {
+      margin-top: 20px;
+    }
+    .roundBarContainer {
+      width: 100%;
+      background-color: #333;
+      border-radius: 5px;
+      height: 20px;
+      margin: 6px 0;
+      position: relative;
+    }
+    .roundRemaining,
+    .roundCorrect,
+    .roundWrong {
+      position: absolute;
+      top: 0;
+      height: 100%;
+    }
+    .roundRemaining { background-color: #777; left: 0; }
+    .roundCorrect { background-color: #4caf50; left: 0; }
+    .roundWrong { background-color: #f44336; left: 0; }
+    /* Ergebniscontainer */
+    #resultContainer {
+      display: none;
+      width: 90%;
+      max-width: 700px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    #resultContainer img {
+      max-width: 90%;
+      margin: 20px 0;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Video als animierter Hintergrund -->
+  <video id="bgVideo" autoplay muted loop playsinline>
+    <source src="https://cdn.midjourney.com/video/e5925b99-5a09-4ef8-9382-3a92865ec8bf/1.mp4" type="video/mp4">
+    Ihr Browser unterstützt das Video-Tag nicht.
+  </video>
+  <!-- Ladebildschirm -->
+  <div id="loadingScreen">Wir rocken die Klausur ...</div>
+  <!-- Startseite mit Gesamtfortschritt -->
+  <div id="startPage">
+    <h1>Quiz: Unternehmensgründung &amp; Innovationsmanagement</h1>
+    <p>Gesamtfortschritt</p>
+    <div class="progressBarContainer">
+      <div class="progressCorrect" id="totalCorrectBar"></div>
+      <div class="progressWrong" id="totalWrongBar"></div>
+      <div class="progressRemaining" id="totalRemainingBar"></div>
+    </div>
+    <p><strong>Richtig: <span id="totalCorrectCount">0</span> / 70</strong> | <strong>Falsch: <span id="totalWrongCount">0</span> / 70</strong> | <strong>Offen: <span id="totalRemainingCount">70</span> / 70</strong></p>
+    <button id="startQuizBtn">Quiz starten</button>
+  </div>
+  <!-- Auswahl der Einheiten -->
+  <div id="unitSelect">
+    <h2>Welche Einheit möchtest du üben?</h2>
+    <div id="unitButtons"></div>
+    <button id="backToStart">Zurück</button>
+  </div>
+  <!-- Quizcontainer -->
+  <div id="quizContainer">
+    <h2 id="quizTitle"></h2>
+    <div id="questionArea"></div>
+    <div id="roundProgress"></div>
+  </div>
+  <!-- Ergebniscontainer -->
+  <div id="resultContainer">
+    <h2 id="resultTitle"></h2>
+    <p id="resultScore"></p>
+    <img id="resultGif" src="" alt="Ergebnis" />
+    <button id="returnToStart">Zurück zur Startseite</button>
+  </div>
+  <script>
+    (function () {
+      /*
+       * Fragen für die einzelnen Einheiten.
+       * Jede Frage besteht aus einem Objekt mit den Feldern:
+       *  - question: Die Frage
+       *  - options: Array mit vier Antwortmöglichkeiten
+       *  - answer: Index der korrekten Antwort innerhalb options
+       */
+      const oldQuestionData = {
+        unit1: [
+          {
+            question: 'Was unterscheidet einen Angestellten von einem Selbstständigen?',
+            options: [
+              'Ein Angestellter ist von einem Arbeitgeber abhängig und erhält ein Gehalt',
+              'Ein Selbstständiger trägt keine Verantwortung für sein Geschäft',
+              'Angestellte arbeiten nur in Start‑ups',
+              'Selbstständige arbeiten grundsätzlich unentgeltlich'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist ein Start‑up?',
+            options: [
+              'Ein neu gegründetes Unternehmen mit innovativem Geschäftsmodell',
+              'Ein etablierter Großkonzern',
+              'Eine Regierungsbehörde',
+              'Eine Filiale einer Supermarktkette'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bezeichnet ein Spinoff im Unternehmenskontext?',
+            options: [
+              'Ein Unternehmen, das aus einem bestehenden Unternehmen ausgegliedert wurde',
+              'Ein Unternehmen, das durch Diebstahl geistigen Eigentums entsteht',
+              'Eine spezielle Rechtsform für Vereine',
+              'Ein Hobbyprojekt ohne Gewinnabsicht'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wie entsteht laut den Unterlagen ein Stealoff?',
+            options: [
+              'Durch Diebstahl von geistigem Eigentum',
+              'Durch eine staatliche Subvention',
+              'Durch eine Fusion zweier Start‑ups',
+              'Durch Börsengang an der Börse'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet Unternehmenskauf/Übernahme?',
+            options: [
+              'Den Erwerb eines vollständigen Unternehmens einschließlich Belegschaft und Verpflichtungen',
+              'Die Gründung eines neuen Start‑ups',
+              'Die Entlassung aller Mitarbeiter',
+              'Den Verkauf einzelner Produkte an Kunden'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher der folgenden Punkte gehört zur Themenlandkarte des Moduls?',
+            options: [
+              'Geschäftsmodell und Businessplan',
+              'Landwirtschaftliche Produktion',
+              'Straßenverkehrsordnung',
+              'Meteorologie'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Aussage über den Epikurismus ist laut Skript zutreffend?',
+            options: [
+              'Er fördert materiellen Genuss und den Wert wirtschaftlichen Wohlstands',
+              'Er lehnt jede Art von materiellen Besitz strikt ab',
+              'Er ist ein Konzept der mittelalterlichen Scholastik',
+              'Er wurde von Karl Marx entwickelt'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Unternehmensform ist KEIN Bestandteil der vorgestellten Unternehmenskonzepte?',
+            options: [
+              'Aktiengesellschaft (AG)',
+              'Start‑up',
+              'Spinoff',
+              'Stealoff'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Worum geht es bei den dargestellten Unternehmenskonzepten?',
+            options: [
+              'Um verschiedene Arten der Unternehmensgründung wie Angestellte, Selbstständige, Start‑ups, Spinoffs usw.',
+              'Um die Gestaltung des Firmenlogos',
+              'Um ein Marketinginstrument zur Kundengewinnung',
+              'Um gesetzliche Rahmenbedingungen für Lohnverhandlungen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was trifft auf ein Start‑up zu?',
+            options: [
+              'Es ist neu gegründet und verfolgt ein innovatives Geschäftsmodell',
+              'Es existiert bereits seit Jahrzehnten',
+              'Es darf keine neuen Ideen entwickeln',
+              'Es ist immer ein staatliches Unternehmen'
+            ],
+            answer: 0
+          }
+        ],
+        unit3: [
+          {
+            question: 'Was unterscheidet Eigenkapital von Fremdkapital?',
+            options: [
+              'Eigenkapital stammt von den Eigentümern und muss nicht zurückgezahlt werden; Fremdkapital ist geliehen und muss mit Zinsen zurückgezahlt werden',
+              'Eigenkapital muss mit Zinsen zurückgezahlt werden; Fremdkapital wird vom Staat geschenkt',
+              'Eigenkapital bringt feste Zinszahlungen; Fremdkapital bringt Stimmrechte im Unternehmen',
+              'Eigenkapital entsteht durch den Verkauf von Forderungen; Fremdkapital durch Verkäufe an Kunden'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Vorteile bietet Eigenkapital für ein Unternehmen?',
+            options: [
+              'Stabilität und keine festen Zins- oder Tilgungsverpflichtungen',
+              'Erhöht die Schuldenlast und verschlechtert die Liquidität',
+              'Verpflichtet zur sofortigen Dividendenzahlung',
+              'Ist nur für gemeinnützige Unternehmen relevant'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist Mezzanine-Kapital?',
+            options: [
+              'Langfristige Finanzierung, die Merkmale von Eigen- und Fremdkapital kombiniert, z. B. stille Beteiligungen oder Wandelschuldverschreibungen',
+              'Kurzfristiger Betriebsmittelkredit zur Bezahlung von Lieferanten',
+              'Eine reine Spende ohne Rückzahlungsverpflichtung',
+              'Ein staatlicher Zuschuss ohne Bedingungen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was versteht man unter Factoring?',
+            options: [
+              'Verkauf von Forderungen an eine Factoring-Gesellschaft zur schnellen Liquiditätsbeschaffung',
+              'Kauf von Maschinen auf Ratenzahlung',
+              'Aufnahme von Eigenkapital durch die Gesellschafter',
+              'Eine Form der Dividendenzahlung an die Aktionäre'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist Gewinnthesaurierung?',
+            options: [
+              'Zurückhaltung von Gewinnen im Unternehmen zur Finanzierung von Investitionen und zur Stärkung des Eigenkapitals',
+              'Sofortige Ausschüttung der Gewinne an die Gesellschafter',
+              'Kreditaufnahme zur Erweiterung der Produktion',
+              'Zwangsenteignung von Gewinnen durch den Staat'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche religionsbezogenen Beschränkungen gibt es bei Finanztransaktionen?',
+            options: [
+              'Im Islam ist das Erheben von Zinsen verboten, im mittelalterlichen Christentum war Wucher untersagt und im Judentum gibt es Regeln für fairen Kredit',
+              'Alle Religionen fördern die Maximierung von Zinsen',
+              'Religion hat keinen Einfluss auf finanzielle Transaktionen',
+              'Nur der Buddhismus verbietet jegliche Form von Finanzierung'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was war die Tulpenmanie im 17. Jahrhundert?',
+            options: [
+              'Eine Spekulationsblase in den Niederlanden, bei der Tulpenzwiebeln zu astronomischen Preisen gehandelt wurden und 1637 einbrachen',
+              'Eine Agrarreform in Frankreich zur Förderung des Kartoffelanbaus',
+              'Der erste Börsencrash in Japan',
+              'Eine religiöse Reformbewegung in Deutschland'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet der Handel mit Aktien?',
+            options: [
+              'Erwerb von Anteilen an einem Unternehmen, wobei die Preise durch Angebot und Nachfrage bestimmt werden und Gewinne durch Kurssteigerungen oder Dividenden entstehen können',
+              'Kauf von Staatsanleihen mit festem Zinssatz',
+              'Handel mit landwirtschaftlichen Rohstoffen',
+              'Der Erwerb eines Bankkontos ohne Risiko'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche historische Anekdote gilt als frühes Beispiel für Finanzoptionen?',
+            options: [
+              'Thales von Milet sicherte sich im antiken Griechenland das exklusive Recht, Olivenpressen zu mieten, um von einer guten Ernte zu profitieren',
+              'Aristoteles erfand die Versicherung und verkaufte sie an Bauern',
+              'Cicero investierte in Tulpen, um den Handel zu fördern',
+              'Marco Polo verkaufte Aktien an mittelalterliche Händler'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche öffentlichen Förderprogramme gibt es für Gründer?',
+            options: [
+              'Gründungszuschuss, Mikrokredite, Innovationsförderung, Landesbankenfinanzierungen, EU-Mittel, Bürgschaften und Gründerstipendien',
+              'Steuererhöhungen und Handelsbarrieren',
+              'Zwangsanleihen, die von Gründern eingezogen werden',
+              'Importzölle auf technische Geräte'
+            ],
+            answer: 0
+          }
+        ],
+        unit4: [
+          {
+            question: 'Welche Kriterien spielen bei der Wahl der Rechtsform eine wichtige Rolle?',
+            options: [
+              'Haftung, Leitungsbefugnis, Kosten der Rechtsform, Buchführungs- und Publizitätspflichten sowie steuerliche Aspekte',
+              'Farbe des Firmenlogos und die Lage der Kantine',
+              'Nur der Sitz des Unternehmens im Ausland',
+              'Persönliche Hobbys der Gründer'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wozu dient das Bürgerliche Gesetzbuch (BGB) im Wirtschaftsrecht?',
+            options: [
+              'Es enthält grundlegende zivilrechtliche Regeln, auf denen viele Unternehmensrechte aufbauen',
+              'Es regelt ausschließlich Steuerfragen',
+              'Es handelt sich um ein internationales Handelsabkommen',
+              'Es ist ein Lehrbuch für Marketing'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche weiteren Gesetze sind für Unternehmen relevant?',
+            options: [
+              'Gewerbeordnung, Handelsgesetzbuch, Steuer- und Abgabenrecht, Wettbewerbsrecht, Arbeitsrecht sowie GmbH- und Aktiengesetz',
+              'Schulgesetz, Straßenverkehrsordnung, Tierschutzgesetz',
+              'Das Wahlgesetz und das Waffenrecht',
+              'Nur private Verträge, keine Gesetze'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was sind typische Personengesellschaften?',
+            options: [
+              'KG, OHG und GbR',
+              'GmbH und AG',
+              'e.V. und Stiftung',
+              'UG und GmbH'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Merkmale haben Kapitalgesellschaften?',
+            options: [
+              'Haftung ist auf das Gesellschaftsvermögen beschränkt; sie besitzen eine eigene Rechtspersönlichkeit; Beispiele sind GmbH, AG und UG',
+              'Jeder Gesellschafter haftet unbeschränkt mit seinem Privatvermögen',
+              'Es bestehen keine Publizitätspflichten',
+              'Nur Einzelpersonen können sie gründen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist eine GmbH & Co. KG?',
+            options: [
+              'Eine Mischform, bei der eine GmbH als haftender Komplementär einer KG fungiert und die persönliche Haftung beschränkt',
+              'Ein reiner Verein ohne wirtschaftliche Ziele',
+              'Eine Aktiengesellschaft mit unbegrenzter Haftung',
+              'Ein Einzelunternehmen mit mehreren Eigentümern'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum können steuerliche Aspekte bei der Rechtsformwahl bedeutsam sein?',
+            options: [
+              'Weil unterschiedliche Rechtsformen unterschiedlichen Steuerarten und -sätzen unterliegen und dies die Gewinnbelastung beeinflusst',
+              'Steuern sind für Unternehmen irrelevant',
+              'Nur natürliche Personen zahlen Steuern',
+              'Weil Steuern ausschließlich vom Bundesland abhängen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wie beeinflusst die Haftungsfrage die Wahl der Rechtsform?',
+            options: [
+              'Rechtsformen mit beschränkter Haftung schützen das Privatvermögen der Gesellschafter, während andere Formen persönliche Haftung beinhalten',
+              'Haftung hat keinen Einfluss auf die Rechtsformwahl',
+              'Die Haftung hängt nur vom Bundesland ab',
+              'Haftung betrifft lediglich das Firmenlogo'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Vorteile sprechen laut Skript für das Einzelunternehmen?',
+            options: [
+              'Kein Mindestkapital, geringe Gründungsformalitäten und automatische Entstehung bei Geschäftseröffnung',
+              'Hohe Kapitalanforderungen und strenge Publizitäts- und Buchführungspflichten',
+              'Vollständige Haftungsfreiheit der Inhaber',
+              'Es muss immer ein Aufsichtsrat eingesetzt werden'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Schritte sind zur Gründung einer GmbH laut Skript erforderlich?',
+            options: [
+              'Einzahlung des Stammkapitals, notarielle Beurkundung des Gesellschaftsvertrags und Anmeldung beim Handelsregister sowie Gewerbeamt',
+              'Nur die Wahl eines Firmenlogos und eines Firmennamens',
+              'Ein einfacher Online‑Antrag ohne Kapitalnachweis',
+              'Die Wahl des Standorts und die Bestellung eines Aufsichtsrats sind ausreichend'
+            ],
+            answer: 0
+          }
+        ],
+        unit5: [
+          {
+            question: 'Was ist eine Geschäftsidee?',
+            options: [
+              'Ein grundlegendes Konzept für ein Produkt oder eine Dienstleistung, das auf einen Bedarf am Markt ausgerichtet ist',
+              'Eine fertige Bilanz des Unternehmens',
+              'Eine staatliche Beihilfe zur Gründung',
+              'Eine spezielle Rechtsform für Start-ups'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wie unterscheidet sich ein Geschäftsmodell von einer Geschäftsidee?',
+            options: [
+              'Das Geschäftsmodell beschreibt, wie die Idee in Wertschöpfung umgesetzt wird, z.B. durch Zielgruppen, Kanäle und Einnahmequellen',
+              'Geschäftsmodell und Geschäftsidee sind identisch',
+              'Ein Geschäftsmodell ist nur eine grafische Darstellung ohne Inhalt',
+              'Ein Geschäftsmodell betrifft ausschließlich Finanzierungen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wozu dient ein Businessplan?',
+            options: [
+              'Er beschreibt im Detail das Geschäftsmodell und enthält Marktanalyse, Marketingstrategie, Finanzplanung und Organisation, um Investoren zu überzeugen und als Planungsinstrument zu dienen',
+              'Er ist ein rechtlicher Vertrag zwischen Gesellschaftern',
+              'Er ist ein Handelsregisterauszug',
+              'Er ersetzt die Steuererklärung'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche neun Bausteine umfasst das Business Model Canvas?',
+            options: [
+              'Kundensegmente, Wertangebote, Kanäle, Kundenbeziehungen, Einnahmequellen, Schlüsselressourcen, Schlüsselaktivitäten, Schlüsselpartner, Kostenstruktur',
+              'Marketing, Steuern, Rechtsform, Bankkredite, Teamstruktur, Patentrecht, Büroeinrichtung, Farbe des Logos, Standort',
+              'Gesetzesartikel, Zeitzonen, Farbschemata, Lieferketten, Aktienkurse, Autobahnen, Feiertage, Miete, Wetter',
+              'Nur Zielgruppe, Werbestrategie und Logo-Design'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was wird unter dem Baustein „Kundensegmente“ im Business Model Canvas verstanden?',
+            options: [
+              'Unterschiedliche Gruppen von Kunden mit gemeinsamen Bedürfnissen, die das Unternehmen bedienen möchte',
+              'Die wichtigsten Lieferanten des Unternehmens',
+              'Die Mitarbeiter des Unternehmens',
+              'Behördliche Auflagen und Gesetze'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Informationen enthält der Baustein „Kostenstruktur“ im Business Model Canvas?',
+            options: [
+              'Die wichtigsten Kosten, die zur Ausführung des Geschäftsmodells anfallen, z. B. fixe und variable Kosten sowie Skaleneffekte',
+              'Persönliche Ausgaben der Gründer',
+              'Private Kreditraten der Mitarbeiter',
+              'Angaben zu Steuererklärungen der Gesellschafter'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beinhaltet der Baustein „Schlüsselpartner“ im Business Model Canvas?',
+            options: [
+              'Wichtige externe Organisationen, Lieferanten oder Partner, die helfen, das Geschäftsmodell effizient umzusetzen',
+              'Die Kunden selbst',
+              'Die Konkurrenten des Unternehmens',
+              'Zufällige Passanten'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Teile umfasst das Management Summary eines Businessplans?',
+            options: [
+              'Kurzfassung der wichtigsten Punkte wie Geschäftsmodell, Markt, Marketing, Finanzen und Team',
+              'Nur der Jahresabschluss des Unternehmens',
+              'Das Impressum und die Markenrechte',
+              'Den Wetterbericht für die nächsten zwei Monate'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum ist ein Worst-Case-Szenario im Finanzplan wichtig?',
+            options: [
+              'Es hilft, Risiken abzuschätzen und zeigt, ob das Unternehmen auch unter ungünstigen Bedingungen finanziell überleben kann',
+              'Es dient dazu, Angst zu verbreiten und die Mitarbeitenden zu demotivieren',
+              'Es ist gesetzlich vorgeschrieben und hat keine praktische Bedeutung',
+              'Es wird nur für Steuerprüfungen benötigt'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was umfasst der Abschnitt „Markt und Wettbewerb“ im Businessplan?',
+            options: [
+              'Eine quantitative und qualitative Analyse des Zielmarktes, der Wettbewerber sowie der externen Umfeldbedingungen und Chancen',
+              'Interne Familienplanung der Gesellschafter',
+              'Lohnabrechnung aller Mitarbeiter',
+              'Die privaten Social‑Media‑Kanäle der Gründer'
+            ],
+            answer: 0
+          }
+        ],
+        unit6: [
+          {
+            question: 'Worin besteht der Hauptunterschied zwischen strategischem und operativem Innovationsmanagement?',
+            options: [
+              'Strategisches Innovationsmanagement fokussiert langfristige Ziele und Trends, operatives Innovationsmanagement setzt diese Ziele in der täglichen Arbeit um',
+              'Strategisches Management kümmert sich nur um das Tagesgeschäft, während das operative Management langfristige Visionen entwickelt',
+              'Beide Ansätze sind identisch und unterscheiden sich nicht',
+              'Strategisches Management ist nur für Marketing zuständig, operatives Management nur für Finanzen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum ist eine Innovationskultur für strategisches und operatives Innovationsmanagement wichtig?',
+            options: [
+              'Eine positive Innovationskultur fördert Kreativität und Zusammenarbeit, was für beide Managementansätze entscheidend ist',
+              'Sie ist nur für Marketingabteilungen relevant',
+              'Sie spielt nur in der Finanzplanung eine Rolle',
+              'Sie hat keine Bedeutung und lenkt vom Kerngeschäft ab'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was kennzeichnet das strategische Innovationsmanagement?',
+            options: [
+              'Langfristige Ausrichtung, Verbindung zur Unternehmensstrategie und das Ziel, zukünftige Trends zu erkennen',
+              'Reine Verwaltung von Tagesgeschäften ohne Bezug zur Strategie',
+              'Abschaffung aller Innovationsprojekte',
+              'Nur die Anpassung bestehender Produkte'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was kennzeichnet das operative Innovationsmanagement?',
+            options: [
+              'Umsetzung strategischer Ziele im Alltag, effiziente Organisation von Innovationsprojekten und Förderung kreativer Ideen im Team',
+              'Entwicklung langfristiger Visionen ohne Bezug zum Tagesgeschäft',
+              'Ausschließliche Fokussierung auf das Marketing',
+              'Verwaltung von Patenten ohne Umsetzung'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wie unterscheidet Joseph Schumpeter Erfindung (Invention) von Innovation?',
+            options: [
+              'Erfindungen sind neue wissenschaftliche Erkenntnisse und erste technische Umsetzungen, während Innovationen die erfolgreiche praktische Anwendung dieser Erfindungen sind',
+              'Erfindung bezeichnet ein Geschäftsmodell, Innovation beschreibt nur eine Idee',
+              'Es gibt keinen Unterschied; beide Begriffe sind synonym',
+              'Innovation ist ausschließlich der Patentschutz, Erfindungen sind Nachahmungen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Arten von Produktinnovationen werden unterschieden?',
+            options: [
+              'Echte Innovationen, quasi-neue Produkte und Imitationen',
+              'Nur digitale Produkte und Software',
+              'Imitationen und Patente',
+              'Subventionierte Produkte'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist ein Beispiel für eine echte Produktinnovation?',
+            options: [
+              'Die Einführung der digitalen Quarzuhr oder der Sofortbildkamera',
+              'Eine weitere Nuss-Nougat-Creme',
+              'Ein neues Verpackungsdesign eines alten Produkts',
+              'Eine rabattierte Version eines bestehenden Produkts'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist ein Beispiel für eine quasi-neue Innovation?',
+            options: [
+              'Produkte wie Diätmargarine, Ölschaumbäder oder Filzschreiber, die auf bestehenden Produkten aufbauen',
+              'Die Erfindung des Telefons',
+              'Die Entwicklung des ersten Computers',
+              'Eine Kopie eines bereits existierenden Produkts ohne Änderungen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist charakteristisch für Imitationen?',
+            options: [
+              'Nachgeahmte Produkte, die sich hauptsächlich im äußeren Erscheinungsbild und eventuell im Preis unterscheiden',
+              'Komplett neue Produkte ohne Vorbild',
+              'Geschützte Patente, die nicht kopiert werden dürfen',
+              'Produkte, die nur in der Forschung existieren'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum sollten strategisches und operatives Innovationsmanagement gut aufeinander abgestimmt sein?',
+            options: [
+              'Damit langfristige Innovationstrends effektiv umgesetzt und Ressourcen optimal genutzt werden können',
+              'Weil beide Bereiche völlig unabhängig voneinander arbeiten',
+              'Eine Abstimmung ist nicht notwendig, da Trends automatisch umgesetzt werden',
+              'Weil nur das operative Management wichtig ist'
+            ],
+            answer: 0
+          }
+        ],
+        unit7: [
+          {
+            question: 'Welche Bedeutung haben Führung und Organisation im operativen Innovationsmanagement?',
+            options: [
+              'Führung soll Innovation vorleben und die Mitarbeitenden motivieren; die Organisation schafft Rahmenbedingungen wie flache Hierarchien und projektorientiertes Arbeiten',
+              'Führung und Organisation spielen keine Rolle im Innovationsprozess',
+              'Organisation verstärkt Hierarchien, um Innovation zu verhindern',
+              'Nur das Marketingteam ist für Innovation zuständig'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was versteht man unter einer innovationsfördernden Unternehmenskultur?',
+            options: [
+              'Eine Kultur, die Ideen fördert, Teamgeist stärkt, Fehler als Lernchance sieht und ein transparentes Arbeitsumfeld schafft',
+              'Strenge Regeln und starre Hierarchien ohne Spielraum für Ideen',
+              'Fokus ausschließlich auf kurzfristige Gewinnmaximierung',
+              'Ein Klima der Geheimhaltung, in dem Fehler bestraft werden'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Schritte umfasst ein Innovationsprozess gemäß schematischem Ablauf?',
+            options: [
+              'Bestandsaufnahme, Ideengenerierung und -bewertung, Ideenauswahl und Teambildung, Projektcontrolling mit Zieldefinition, Entwicklung und Vermarktung, Verfolgung und Anpassung',
+              'Nur Brainstorming ohne Bewertung',
+              'Sofortige Markteinführung ohne Planung',
+              'Einmalige Konzeptentwicklung ohne Feedbackschleifen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist das Ziel der Ideengenerierung und -bewertung im Innovationsprozess?',
+            options: [
+              'Gute Ideen zu sammeln und mithilfe von Instrumenten wie Portfoliokonzepten, SWOT-Analysen und Wirtschaftlichkeitsberechnungen zu bewerten',
+              'Alle Ideen sofort umzusetzen',
+              'Ideen generell abzulehnen',
+              'Nur auf spontane Eingebungen zu vertrauen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Elemente umfasst die St. Galler Technologie- und Innovationsstrategie?',
+            options: [
+              'Vision, Wachstumsstoßrichtungen, Kunden, Wettbewerber, Technologien, Suchfeldanalyse, Herausforderungen, Wissen und Fähigkeiten, Technologieportfolio, Kernkompetenzen, Aktionsplan',
+              'Farbpalette, Feiertage, Wettervorhersagen, Musikgeschmack des Teams, Büropflanzen',
+              'Nur die Beschreibung der Produktionsräume',
+              'Tagespläne der Geschäftsführung'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beschreibt der Begriff „Diffusion“ im Innovationskontext?',
+            options: [
+              'Die erstmalige wirtschaftliche Anwendung und Markteinführung einer Innovation mit Marktdurchdringung',
+              'Die Erfindung im Labor ohne Markteinführung',
+              'Das Patentieren einer Idee',
+              'Die Ausschüttung von Dividenden'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Faktoren beeinflussen laut „Menschen, Organisation und Innovation“ die Innovationsfähigkeit?',
+            options: [
+              'Menschliche Faktoren und Soft Skills, Organisationskultur, Teamorientierung, Lernorientierung, Machtstrukturen, Kommunikation, Anreize und Konfliktmanagement',
+              'Außentemperatur und Wetterverhältnisse',
+              'Nur die Höhe des Forschungsbudgets',
+              'Der Lieblingssport des CEO'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist eine Push-Innovation?',
+            options: [
+              'Eine Innovation, die durch neue technologische Möglichkeiten oder Forschungsergebnisse initiiert wird (vom Unternehmen auf den Markt gedrängt)',
+              'Eine Innovation, die nur durch Kundenwünsche ausgelöst wird',
+              'Eine spontane Laune ohne Basis',
+              'Eine Idee, die vollständig geheim bleibt'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet Open Innovation?',
+            options: [
+              'Ein Ansatz, bei dem Unternehmen Ideen und Technologien von außen einbeziehen und eigene Innovationen nach außen übertragen, z. B. durch Lizenzen, Spin-offs oder externes Know-how',
+              'Strikte Geheimhaltung aller Ideen und rein interne Forschung',
+              'Die vollständige Abgabe aller Forschungsaktivitäten an die Konkurrenz',
+              'Die Ablehnung jeglicher Kooperation mit anderen Unternehmen'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum ist das Commitment aller Beteiligten im Innovationsmanagement wichtig?',
+            options: [
+              'Innovationsprojekte sind multidimensionale Herausforderungen, die nur gelingen, wenn alle Beteiligten engagiert mitarbeiten',
+              'Commitment ist überbewertet und lenkt vom Geschäft ab',
+              'Nur die Geschäftsführung muss motiviert sein',
+              'Commitment ist nur für den Vertrieb relevant'
+            ],
+            answer: 0
+          }
+        ]
+      };
+
+      // Neue Fragen aus quiz (4).html für alle sieben Einheiten
+      const questionData = {
+        unit1: [
+          {
+            question: 'Was befürwortet der Taylorismus in erster Linie?',
+            options: [
+              'Die Arbeit in kleine, spezialisierte Aufgaben mit wissenschaftlichen Methoden zu unterteilen.',
+              'Äußerst hohe Löhne zu zahlen, damit die Arbeiter mehr der massenproduzierten Produkte kaufen.',
+              'Den Angestellten völlige Freiheit bei der Gestaltung von Arbeitszeiten und Aufgaben zu gewähren.',
+              'Das Privateigentum abzuschaffen und alle Produktionsmittel in staatliche Planung zu überführen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Faktor gilt als Hürde für Gründungen in Deutschland?',
+            options: [
+              'Komplexe Verwaltungsvorgänge, die lange Verzögerungen und viel Papierkram verursachen.',
+              'Hochwertige Infrastruktur wie Straßen und digitale Netze für neue Unternehmen.',
+              'Reichlich Risikokapital und großzügige staatliche Zuschüsse für Start‑ups.',
+              'Eine starke Risikobereitschaft und gesellschaftliche Toleranz für das Scheitern.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was kennzeichnet das Fordistische Produktionsmodell?',
+            options: [
+              'Den Arbeitern höhere Löhne zu zahlen und standardisierte Massenproduktion einzusetzen.',
+              'Arbeitsaufgaben in kurze Zyklen zu zerlegen und die Arbeiter mit Zeitstudien zu überwachen.',
+              'Die Arbeiter zu Genossenschaften zu ermutigen und Produktion demokratisch zu planen.',
+              'Preise auf Vollkostenbasis zu kalkulieren und Gewerkschaften Tarifpolitik bestimmen zu lassen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was besagt der Hawthorne‑Effekt?',
+            options: [
+              'Die Leistung verbessert sich, weil sich Menschen beobachtet und wertgeschätzt fühlen.',
+              'Die Produktivität sinkt aufgrund von Stress und erhöhtem Zeitdruck durch Beobachter.',
+              'Arbeitende ignorieren Beobachter komplett und arbeiten exakt wie zuvor weiter.',
+              'Die Belegschaft protestiert gegen die Überwachung und fordert mehr Lohn.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welches Element gehört nicht zum PERMA‑Modell des Wohlbefindens?',
+            options: [
+              'Fähigkeiten entwickeln, die Sinn und Erfüllung vermitteln.',
+              'Starke Beziehungen aufbauen und sich mit anderen verbunden fühlen.',
+              'Positive Emotionen wie Freude, Dankbarkeit und Zufriedenheit erleben.',
+              'Eine klare Marketingorientierung annehmen, um Gewinne und Marktanteile zu maximieren.'
+            ],
+            answer: 3
+          },
+          {
+            question: 'Welche besondere Wirtschaftsform stützt sich stark auf den Export von Öl und Gas?',
+            options: [
+              'Petrostaaten, die auf die Ausbeutung natürlicher Ressourcen für Staatseinnahmen angewiesen sind.',
+              'Tigerstaaten, die schnell industrialisieren und verarbeitete Güter exportieren.',
+              'Skandinavische Wohlfahrtsökonomien mit hohen Steuern und Sozialleistungen.',
+              'BRICS‑Staaten, die bevölkerungsreiche und breit diversifizierte Volkswirtschaften darstellen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Punkt ist ein negativer Faktor für Unternehmertum in Deutschland?',
+            options: [
+              'Komplizierte Verwaltungsvorschriften, die lange Bearbeitungszeiten verursachen.',
+              'Moderne Logistik und zuverlässige Infrastruktur zur Unterstützung der Unternehmen.',
+              'Gut ausgebildete Arbeitskräfte und starke Forschung an Universitäten.',
+              'Hohe Kaufkraft und ein großer Markt für innovative Konsumgüter.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wer kontrolliert Produktion und Distribution in einer Planwirtschaft?',
+            options: [
+              'Der Staat trifft die meisten Entscheidungen über Produktion und Verteilung zentral.',
+              'Private Unternehmen agieren frei mit kaum staatlicher Intervention.',
+              'Verbraucher stimmen über jede Investition und jede Preisentscheidung direkt ab.',
+              'Arbeitergenossenschaften besitzen die Fabriken und handeln frei im Ausland.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was kritisierte Karl Marx am Kapitalismus am stärksten?',
+            options: [
+              'Er erzeugt Ausbeutung und Klassenungleichheit zwischen Kapital und Arbeit.',
+              'Er sorgt für faire Verteilung des Wohlstands und beseitigt Armut durch Märkte.',
+              'Er maximiert das soziale Wohl, indem Angebot und Nachfrage Ressourcen ausgleichen.',
+              'Er zwingt die Regierungen, sämtliches Eigentum zu vergesellschaften.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Bereich gehört zu den Clifton‑Stärkenfinder‑Domänen?',
+            options: [
+              'Strategisches Denken, das hilft, zukünftige Möglichkeiten zu planen.',
+              'Athletische Fähigkeit und körperliche Ausdauer für schwere Arbeit.',
+              'Musikalisches Talent und künstlerische Kreativität für Kompositionen.',
+              'Mehrsprachigkeit zur Unterstützung der interkulturellen Kommunikation.'
+            ],
+            answer: 0
+          }
+        ],
+        unit2: [
+          {
+            question: 'Welche Rechtsform in Deutschland braucht mindestens zwei Gesellschafter und führt zu unbeschränkter Haftung?',
+            options: [
+              'Die GbR, eine Personengesellschaft, in der die Partner gemeinschaftlich haften.',
+              'Die GmbH, eine Kapitalgesellschaft mit eigener Rechtspersönlichkeit.',
+              'Die AG, eine Aktiengesellschaft mit haftungsbegrenzten Anteilseignern.',
+              'Die UG, eine Mini‑GmbH, die nur einen Euro Stammkapital erfordert.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet Selbstwirksamkeit im unternehmerischen Kontext?',
+            options: [
+              'Der Glaube der Gründerinnen und Gründer an die eigene Fähigkeit, Aufgaben zu bewältigen.',
+              'Ein Netzwerk aus Freunden und Kollegen, die Aufträge und Kontakte vermitteln.',
+              'Ein Finanzplan, der festlegt, wie Kapital aufgeteilt und Kosten bezahlt werden.',
+              'Ein Rechtsrahmen, der die Pflichten des Vorstands gegenüber der Gesellschaft regelt.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was besagt die Netzwerk‑Erfolgshypothese?',
+            options: [
+              'Je größer und vielfältiger dein Netzwerk ist, desto größer ist die Erfolgschance.',
+              'Nur enge Freunde und Familie sind wichtig; weitere Kontakte schaden dem Start‑up.',
+              'Netzwerke verlangsamen Entscheidungen und verringern daher die Leistung.',
+              'Der Aufbau eines Netzwerks ist unnötig, weil nur Können und Glück entscheiden.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Ein „Gazellenunternehmen“ wird am besten beschrieben als:',
+            options: [
+              'Ein schnell wachsendes junges Unternehmen mit stark steigenden Umsätzen oder Mitarbeiterzahlen.',
+              'Ein kleines Geschäft, das Sportbekleidung und Accessoires verkauft.',
+              'Ein staatliches Unternehmen, das durch Steuergelder finanziert wird.',
+              'Ein kämpfendes Unternehmen, das wegen schlechter Führung langsam schrumpft.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Innovationstyp baut auf bestehenden Produkten oder Prozessen durch kleinere Verbesserungen auf?',
+            options: [
+              'Incrementelle Innovation, die bestehende Angebote schrittweise verbessert.',
+              'Radikale Innovation, die eine völlig neue Branche ohne Vorbild schafft.',
+              'Disruptive Innovation, die etablierte Wettbewerber sofort ersetzt.',
+              'Spontane Innovation, die zufällig ohne Planung oder Struktur entsteht.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beinhaltet „Marktentwicklung“ in der Ansoff‑Matrix?',
+            options: [
+              'Bestehende Produkte in neuen geografischen oder demografischen Märkten zu verkaufen.',
+              'Völlig neue Produkte im vorhandenen Kundenstamm einzuführen.',
+              'Beziehungen zu aktuellen Kunden durch Preisnachlässe zu vertiefen.',
+              'In fremde Geschäftsfelder mit neuen Technologien und Ressourcen zu diversifizieren.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Bestandteil des intellektuellen Kapitals beschreibt Wissen, Fähigkeiten und Erfahrung der Mitarbeitenden?',
+            options: [
+              'Humankapital, das die Expertise und Fähigkeiten der Individuen repräsentiert.',
+              'Sachkapital, das Maschinen, Gebäude und Fahrzeuge umfasst.',
+              'Sozialkapital, das Beziehungen und Netzwerke zwischen Menschen darstellt.',
+              'Strukturkapital, die organisatorischen Prozesse und Datenbanken eines Unternehmens.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was versteht man in der SWOT‑Analyse unter „Chancen“ (Opportunities)?',
+            options: [
+              'Externe Bedingungen, die genutzt werden können, um die Unternehmensleistung zu verbessern.',
+              'Interne Schwächen, die ein Unternehmen daran hindern, Ziele zu erreichen.',
+              'Ressourcen und Fähigkeiten, die das Unternehmen von Wettbewerbern unterscheiden.',
+              'Ungünstige äußere Bedrohungen, die dem Unternehmen schaden könnten.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Standortfaktor betrifft die Nähe zu Lieferanten und Verfügbarkeit von Rohstoffen?',
+            options: [
+              'Beschaffungs‑ und Produktionsfaktoren, die Beschaffung und Fertigung beeinflussen.',
+              'Absatz‑ und Marktfaktoren, die sich auf Kundenzugang und Marktgröße beziehen.',
+              'Unternehmensspezifische Faktoren wie Image, Prestige und Vision.',
+              'Distributionsfaktoren, die Logistik und Transport der Fertigwaren betreffen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Finanzierungsphase stützt sich üblicherweise auf privates Eigenkapital sowie Geld von Freunden oder Familie?',
+            options: [
+              'Die Seed‑Phase, in der eine Geschäftsidee mit minimalen Ressourcen getestet wird.',
+              'Die Expansionsphase, in der ein Unternehmen Produktion und Marketing ausbaut.',
+              'Die Börsengang‑Phase, in der Anteile an der Börse ausgegeben werden, um Kapital zu generieren.',
+              'Die Fusionsphase, in der zwei etablierte Unternehmen zusammengelegt werden.'
+            ],
+            answer: 0
+          }
+        ],
+        unit3: [
+          {
+            question: 'Was erwarten Investoren typischerweise bei einer Eigenkapitalfinanzierung?',
+            options: [
+              'Einen Anteil am Eigentum und am Gewinn ohne verpflichtende Rückzahlung des Kapitals.',
+              'Feste Zinszahlungen und Rückzahlung des geliehenen Kapitals bis zum Fälligkeitstermin.',
+              'Garantien des Staates, dass das investierte Kapital niemals verloren geht.',
+              'Sofortige Rückzahlung in voller Höhe sowie eine feste Dividende nach dem ersten Jahr.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was kennzeichnet Mezzanine‑Finanzierung?',
+            options: [
+              'Hybrides Kapital zwischen Eigen‑ und Fremdkapital, oft nachrangig und wandelbar.',
+              'Einen kurzfristigen Überziehungskredit der Bank, besichert durch Lagerbestände.',
+              'Ein Cash‑Management‑Produkt, das durch tägliche Geldanlagen Zinsen erwirtschaftet.',
+              'Einen Zuschuss einer staatlichen Behörde, der nicht zurückgezahlt werden muss.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wie lässt sich Factoring am besten beschreiben?',
+            options: [
+              'Der Verkauf offener Forderungen an eine dritte Partei zur sofortigen Liquiditätsbeschaffung.',
+              'Das Leasing von Geräten vom Hersteller gegen eine feste Monatsmiete.',
+              'Die Ausgabe von Unternehmensanleihen zur Mittelbeschaffung bei institutionellen Anlegern.',
+              'Der Kauf von Immobilien mithilfe langfristiger Hypothekenfinanzierungen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum gilt der Tulpencrash von 1637 als Warnung für Spekulanten?',
+            options: [
+              'Die Tulpenpreise stiegen rapide und brachen dann zusammen, was Spekulationsblasen zeigt.',
+              'Tulpenzwiebeln wurden zur staatlichen Währung, die Gold im Alltag ersetzte.',
+              'Tulpenfarmen wurden durch Krankheiten vernichtet, was zu Knappheit und Hungersnöten führte.',
+              'Tulpenhändler verwendeten sie als Heilmittel, was zu strenger Regulierung führte.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Worin unterscheidet sich ein Business Angel von einem Venture Capitalist?',
+            options: [
+              'Business Angels investieren eigenes Geld und Coaching, VCs verwalten gebündelte Fonds.',
+              'Business Angels vergeben nur Bankkredite mit Zinsen und ohne Beteiligungen.',
+              'Business Angels arbeiten ausschließlich für staatliche Stellen und nicht für Privatanleger.',
+              'Business Angels investieren ausschließlich in börsennotierte Konzerne.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'In der islamischen Finanzwelt bezeichnet der Begriff „Riba“:',
+            options: [
+              'Das Verbot, Zinsen auf Kredite oder Einlagen zu erheben oder zu zahlen.',
+              'Eine wohltätige Spende eines festen Prozentsatzes des Einkommens an Bedürftige.',
+              'Eine Art Partnerschaftsvertrag, der Gewinne und Verluste gleich verteilt.',
+              'Eine staatliche Steuer, die auf den Besitz bestimmter Arten von Eigentum erhoben wird.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bewirkt die Gewinnthesaurierung im Unternehmen?',
+            options: [
+              'Sie stärkt die Eigenkapitalbasis und reduziert die Abhängigkeit von externer Finanzierung.',
+              'Sie senkt das Kreditrating und macht zukünftige Darlehen teurer.',
+              'Sie garantiert höhere Löhne für alle Mitarbeitenden, unabhängig von der Leistung.',
+              'Sie wirkt sich nicht aus, da einbehaltene Gewinne als Verbindlichkeiten gelten.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Finanzierungsphase zielt darauf ab, die Marktdurchdringung zu beschleunigen und die Produktion hochzufahren?',
+            options: [
+              'Die Expansionsphase, die große Investitionen in Marketing und Kapazität erfordert.',
+              'Die Seed‑Phase, in der es vor allem um Forschung und Prototypen geht.',
+              'Die Ideenphase, in der vor allem Brainstorming und Konzeption stattfinden.',
+              'Die Liquidationsphase, in der Vermögenswerte verkauft und der Betrieb eingestellt wird.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet das Prinzip „Finance follows Strategy“?',
+            options: [
+              'Die gewählte Strategie bestimmt, welche Finanzierungsinstrumente verwendet werden.',
+              'Die Finanzierungsstruktur bestimmt die gesamte Unternehmensstrategie und das Geschäftsmodell.',
+              'Finanzielle Entscheidungen werden unabhängig von strategischen Zielen und Plänen getroffen.',
+              'Marktzinsen und Steuergesetze diktieren automatisch den langfristigen Plan des Unternehmens.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wodurch zeigte Thales von Milet eine frühe Form des Derivatehandels?',
+            options: [
+              'Er reservierte im Voraus das Nutzungsrecht an Olivenpressen, um von der kommenden Ernte zu profitieren.',
+              'Er baute die erste Börse, auf der Bauern und Kaufleute Güter handeln konnten.',
+              'Er erfand Papiergeld und überzeugte die Menschen, Münzen gegen Banknoten zu tauschen.',
+              'Er sagte Regen voraus und verschenkte Regenschirme als Marketingmaßnahme für sein Unternehmen.'
+            ],
+            answer: 0
+          }
+        ],
+        unit4: [
+          {
+            question: 'Welche Rechtsform erfordert 25.000 € Stammkapital und begrenzt die Haftung auf die Einlage?',
+            options: [
+              'Die GmbH, eine Gesellschaft mit beschränkter Haftung, bei der das Risiko auf die Einlagen beschränkt ist.',
+              'Die GbR, eine Personengesellschaft, in der alle Partner persönlich haften.',
+              'Die OHG, eine offene Handelsgesellschaft mit zwei oder mehr voll haftenden Partnern.',
+              'Das Einzelunternehmen, das ohne Stammkapital von einer Person geführt wird.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Vorteil unterscheidet die AG gegenüber einer GbR?',
+            options: [
+              'Sie kann Aktien ausgeben und Kapital aufnehmen, während die Haftung der Anteilseigner begrenzt ist.',
+              'Sie benötigt keine Anmeldung und kann formlos zwischen Freunden gegründet werden.',
+              'Sie macht alle Gesellschafter persönlich haftbar und greift auf deren Privatvermögen zu.',
+              'Sie zwingt den Vorstand, alle Unternehmensdarlehen persönlich zu garantieren.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Aussage beschreibt das Einzelunternehmen am besten?',
+            options: [
+              'Es gehört einer einzigen Person, die für Schulden unbeschränkt haftet.',
+              'Es muss notariell beurkundet werden und braucht einen Gesellschaftsvertrag.',
+              'Es gibt Aktien aus, die öffentlich an der Börse gehandelt werden.',
+              'Es besitzt eine eigene Rechtspersönlichkeit unabhängig vom Vermögen des Inhabers.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was unterscheidet Komplementär und Kommanditist in der Kommanditgesellschaft?',
+            options: [
+              'Komplementäre haften unbeschränkt, Kommanditisten nur in Höhe ihrer Einlage.',
+              'Komplementäre dürfen nicht führen, Kommanditisten leiten das Tagesgeschäft.',
+              'Komplementäre sind immer juristische Personen, Kommanditisten immer natürliche Personen.',
+              'Komplementäre werden niedriger besteuert als Kommanditisten mit gleichem Einkommen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet der Haftungsfaktor bei der Wahl der Rechtsform?',
+            options: [
+              'In welchem Umfang das Privatvermögen der Eigentümer für Verpflichtungen herangezogen werden kann.',
+              'Welche Marketingstrategien zur Förderung von Produkten und Dienstleistungen gewählt werden.',
+              'Wie attraktiv der Firmenname für potenzielle Kundinnen und Kunden ist.',
+              'Welche Regeln zur Bestimmung der Unternehmenssteuer und Sozialversicherung gelten.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Aussage beschreibt den Status der freien Berufe in Deutschland richtig?',
+            options: [
+              'Sie gelten nicht als Gewerbebetriebe und können sich zur Partnerschaftsgesellschaft zusammenschließen.',
+              'Sie unterliegen automatisch der Gewerbesteuer wie jedes andere industrielle Unternehmen.',
+              'Sie müssen als Aktiengesellschaft organisiert sein und Aktien an der Börse ausgeben.',
+              'Sie dürfen ohne spezielle Konzession der Gewerbebehörde nicht tätig werden.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welches Merkmal trifft typisch auf Personengesellschaften zu?',
+            options: [
+              'Die Partner führen das Geschäft persönlich und haften gemeinsam und unbeschränkt.',
+              'Die Gesellschafter können ihre Anteile ohne Zustimmung an der Börse handeln.',
+              'Die Haftung der Partner ist auf den Wert ihrer Einlage beschränkt.',
+              'Mindestens 50.000 € müssen vor der Registrierung eingebracht werden.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was ist die Unternehmergesellschaft (UG) oder Mini‑GmbH?',
+            options: [
+              'Eine Variante der GmbH, die bereits mit einem Euro Stammkapital gegründet werden kann.',
+              'Eine nicht regulierte Gesellschaftsform für Handwerksbetriebe und Künstler.',
+              'Eine besondere Form der Genossenschaft zur Führung sozialer Organisationen.',
+              'Eine große Aktiengesellschaft, die an einem regulierten Markt notiert sein muss.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welches Gesetz stellt die zentrale Grundlage für Handelsrecht und Rechnungslegung dar?',
+            options: [
+              'Das Handelsgesetzbuch legt den rechtlichen Rahmen für Kaufleute fest.',
+              'Das Baugesetzbuch, das Bauprojekte regelt.',
+              'Das Strafgesetzbuch, das Straftatbestände und Strafen definiert.',
+              'Das Grundgesetz, die Verfassung der Bundesrepublik Deutschland.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welcher Anteil der Unternehmen in Deutschland sind laut Statistik von 2019 Einzelunternehmen?',
+            options: [
+              'Rund sechzig Prozent aller Betriebe werden als Einzelunternehmen geführt.',
+              'Etwa zwanzig Prozent der Betriebe sind Einzelunternehmen.',
+              'Ungefähr zehn Prozent der Firmen haben einen allein haftenden Inhaber.',
+              'Weniger als ein Prozent der Unternehmen wird von einer einzelnen Person geführt.'
+            ],
+            answer: 0
+          }
+        ],
+        unit5: [
+          {
+            question: 'Welches Feld gehört NICHT zum Standard des Business Model Canvas?',
+            options: [
+              'Finanzkennzahlen wie Return on Investment und Nettomargen.',
+              'Wertangebote, die erklären, wie das Angebot Kundenprobleme löst.',
+              'Kanäle, die darstellen, wie Produkte zu den Kundensegmenten gelangen.',
+              'Kundenbeziehungen, die definieren, wie Interaktionen gepflegt werden.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beschreibt das Block „Kundensegmente“ im Business Model Canvas?',
+            options: [
+              'Die unterschiedlichen Personengruppen oder Organisationen, die das Unternehmen bedienen möchte.',
+              'Die physischen Ressourcen wie Gebäude und Maschinen für die Produktion.',
+              'Die Marketingkanäle, über die mit potenziellen Zielgruppen kommuniziert wird.',
+              'Die Gesamtkosten, die bei Herstellung und Lieferung der Produkte entstehen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wie unterscheidet sich eine Geschäftsidee von einem Geschäftsmodell?',
+            options: [
+              'Eine Idee ist ein Grundkonzept zur Problemlösung, während ein Modell zeigt, wie Wert geschaffen und geliefert wird.',
+              'Eine Idee enthält stets Prognosen für Finanzkennzahlen für Investoren und Banken.',
+              'Eine Idee enthält detaillierte Marketingpläne, während sich ein Modell nur auf Produkte fokussiert.',
+              'Eine Idee beschreibt die Organisation, ein Modell hingegen die Mitarbeiterleistungen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welches Analysewerkzeug untersucht fünf Wettbewerbskräfte wie Lieferanten, Kunden und Substitute?',
+            options: [
+              'Porters Five Forces, das die Attraktivität und Wettbewerbsintensität einer Branche bewertet.',
+              'Die SWOT‑Analyse, die interne Stärken und Schwächen eines Unternehmens betrachtet.',
+              'Das Value Proposition Canvas, das das Zusammenspiel von Angeboten und Kundenaufgaben beschreibt.',
+              'Gantt‑Diagramme, die Projektaufgaben zeitlich planen und kontrollieren.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Wozu dient die Szenarioanalyse in der Unternehmensplanung?',
+            options: [
+              'Um alternative zukünftige Entwicklungen und deren Auswirkungen auf das Geschäft zu untersuchen.',
+              'Um die Einhaltung von Arbeits‑ und Umweltvorschriften zu überprüfen.',
+              'Um den exakten Steuerbetrag für unterschiedliche Rechtsformen zu berechnen.',
+              'Um Mitarbeitende nach ihrer Verkaufsleistung zu bewerten und einzuordnen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Ein Finanzplan innerhalb des Businessplans umfasst üblicherweise:',
+            options: [
+              'Cash‑Flow‑Prognosen, erwartete Gewinn‑ und Verlustrechnungen sowie geplante Bilanzen.',
+              'Nur die Zusammenfassung, da Finanzen vertraulich sind und nicht offengelegt werden.',
+              'Eine Liste aller Patente und Marken, die das Unternehmen besitzt oder nutzt.',
+              'Detaillierte Lebensläufe des gesamten Managementteams und Aufsichtsrats.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beschreibt das Feld „Wertangebot“ im Business Model Canvas?',
+            options: [
+              'Das Bündel von Produkten und Dienstleistungen, das für ein bestimmtes Kundensegment Wert schafft.',
+              'Die Kanäle, über die das Unternehmen Anzeigen an potenzielle Kunden sendet.',
+              'Die Verteilung von Eigenkapital unter Gründerinnen, Investoren und Mitarbeitenden.',
+              'Die staatlichen Zuschüsse und Fördermittel zur Finanzierung des Unternehmens.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Die Lean‑Start‑up‑Methode legt Wert auf:',
+            options: [
+              'Prototypen schnell entwickeln, mit Nutzern testen und basierend auf Feedback anpassen.',
+              'Einen umfangreichen Geschäftsplan zu schreiben, bevor man Kundinnen oder Lieferanten kontaktiert.',
+              'Eine Strategie früh festzulegen und Änderungen zu vermeiden, um Unsicherheit zu reduzieren.',
+              'Sich ausschließlich auf langfristige Gewinne zu konzentrieren und unmittelbare Kundenbedürfnisse zu ignorieren.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was zeigt das Feld „Einnahmequellen“ im Business Model Canvas?',
+            options: [
+              'Wie jedes Kundensegment durch Zahlungen und Gebühren Einnahmen für das Unternehmen generiert.',
+              'Welche unterschiedlichen Vertriebskanäle genutzt werden, um Produkte und Dienstleistungen zu liefern.',
+              'Welche Kosten mit der Herstellung, Vermarktung und Kundenbetreuung verbunden sind.',
+              'Welche Beziehungen das Unternehmen zu Lieferanten und Partnern unterhält.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Eine Break‑even‑Analyse dient dazu, festzustellen:',
+            options: [
+              'Bei welcher Absatzmenge die Gesamterlöse die Gesamtkosten eines Geschäfts ausgleichen.',
+              'Zu welchem Zeitpunkt das Unternehmen seine ersten Mitarbeiterinnen und Mitarbeiter einstellt.',
+              'Wie genau die Kundenzufriedenheit anhand von Online‑Umfragen gemessen werden kann.',
+              'Welchen Wert das geistige Eigentum und die immateriellen Güter des Unternehmens haben.'
+            ],
+            answer: 0
+          }
+        ],
+        unit6: [
+          {
+            question: 'Wie wird „Innovation“ laut Vorlesung definiert?',
+            options: [
+              'Die erfolgreiche Umsetzung einer neuen Idee oder Technologie auf dem Markt.',
+              'Ein zufälliger Gedanke, der nie in die Praxis umgesetzt oder kommerziell genutzt wird.',
+              'Das Kopieren bestehender Produkte ohne jegliche Verbesserung oder Differenzierung.',
+              'Eine Entscheidung von Behörden, Branchennormen und Gesetze zu ändern.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was meint der Begriff „Erfindung“ im Innovationskontext?',
+            options: [
+              'Die Schöpfung einer neuartigen Idee oder Technologie, die noch nicht vermarktet wurde.',
+              'Die breite Adoption eines Produkts durch Kundinnen über viele verschiedene Märkte hinweg.',
+              'Die Verbesserung bestehender Produkte durch schrittweise Änderungen.',
+              'Die Distribution von Waren und Dienstleistungen über große Einzelhandels‑ und Online‑Shops.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Kategorie von Produktinnovationen bezeichnet etwas völlig Neues und Originelles?',
+            options: [
+              'Originäre Innovation, die ein zuvor nicht existierendes Produkt auf den Markt bringt.',
+              'Quasi‑neue Innovation, die ein bestehendes Produkt oder Verfahren leicht verändert.',
+              'Imitationsinnovation, die die Merkmale eines Konkurrenzprodukts kopiert.',
+              'Saisonale Innovation, die nur während Feiertagen und Festivals erhältlich ist.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was bedeutet „Technologie‑Push“ in der Vorlesung?',
+            options: [
+              'Innovation, die durch technologische Durchbrüche angetrieben wird und Märkte sucht.',
+              'Innovation, die durch regulatorische Änderungen erzwungen wird, um neue Regeln einzuhalten.',
+              'Innovation, die durch Änderungen der Kundennachfrage und Präferenzen ausgelöst wird.',
+              'Innovation, die sich aus Mitarbeitervorschlägen zur Reduzierung interner Verschwendung ergibt.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was misst die Intensitätsdimension einer Innovation?',
+            options: [
+              'Wie radikal oder incremental die Neuheit einer Innovation im Vergleich zu bestehenden Lösungen ist.',
+              'Wie viele Mitarbeitende im Vergleich zum Tagesgeschäft an der Innovation beteiligt sind.',
+              'Wie hoch das Budget für Forschung und Entwicklung im aktuellen Geschäftsjahr ist.',
+              'Wie groß das Produkt in Gewicht und Volumen vor dem Versand ist.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Worauf konzentriert sich das strategische Innovationsmanagement?',
+            options: [
+              'Langfristige Ausrichtung der Innovationsaktivitäten auf die Gesamtstrategie des Unternehmens.',
+              'Lösung täglicher operativer Probleme in Produktion und Vertrieb.',
+              'Einstellung zusätzlicher Marketingmitarbeitender zur Steigerung der Markenbekanntheit.',
+              'Einrichtung eines externen Beirats, der vierteljährlich Budgets diskutiert.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was umfasst das operative Innovationsmanagement?',
+            options: [
+              'Die Planung, Umsetzung und Kontrolle konkreter Innovationsprojekte auf Arbeitsebene.',
+              'Die Definition des Leitbildes und der langfristigen Vision des Unternehmens.',
+              'Die Erstellung strategischer Richtlinien ohne Verantwortlichkeit für die Ausführung.',
+              'Das Patentwesen mit Behördengängen und Fristenüberwachung für Marken.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Aufgabe hat im St. Galler Technologie‑ und Innovationsmanagement die Analyse von Wissen und Fähigkeiten?',
+            options: [
+              'Die vorhandenen technologischen Kompetenzen und Fertigkeiten des Unternehmens zu bewerten.',
+              'Den Wert von Grundstücken und Gebäuden des Unternehmens zu schätzen.',
+              'Den CO₂‑Fußabdruck und die Umweltwirkung der Lieferkette zu messen.',
+              'Die genaue Stundenzahl zu berechnen, die Mitarbeiter für Verwaltungstätigkeiten aufwenden.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beschreibt der Begriff „Diffusion“ im Innovationskontext?',
+            options: [
+              'Die Verbreitung einer neuen Innovation im Markt und in der Gesellschaft.',
+              'Die Phase, in der Forschungsteams Ideen generieren, ohne sie zu testen.',
+              'Den Aufbau von Fertigungsanlagen für ein neues Produkt.',
+              'Die Berechnung der chemischen Zusammensetzung von Materialien in Produkten.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was sollte vermieden werden, um eine innovationsfreundliche Kultur zu schaffen?',
+            options: [
+              'Starre hierarchische Strukturen, die Kreativität und Experimentierfreude behindern.',
+              'Führung, die Risikobereitschaft unterstützt und aus Fehlern lernen lässt.',
+              'Eine langfristige Vision und Mission, die den Innovationsbemühungen Sinn gibt.',
+              'Belohnungssysteme, die Mitarbeitende für neue Ideen anerkennen.'
+            ],
+            answer: 0
+          }
+        ],
+        unit7: [
+          {
+            question: 'Was unterscheidet Produkt‑, Prozess‑ und Serviceinnovationen voneinander?',
+            options: [
+              'Produktinnovationen verändern Waren, Prozessinnovationen verändern die Herstellung und Serviceinnovationen verändern Dienstleistungen.',
+              'Produktinnovationen ändern Logos, Prozessinnovationen betreffen Marketing und Serviceinnovationen das Verpackungsdesign.',
+              'Produktinnovationen senken Kosten, Prozessinnovationen betreffen Schulungen und Serviceinnovationen passen Preisstrategien an.',
+              'Produktinnovationen erfordern stets neue Patente, Prozessinnovationen immer neue Maschinen und Serviceinnovationen immer neue Steuern.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Eine „quasi‑neue“ Produktinnovation ist eine, die:',
+            options: [
+              'Ein bestehendes Produkt verbessert oder anpasst, ohne es komplett neu zu gestalten.',
+              'Eine völlig neue Produktkategorie einführt, die noch nie zuvor existiert hat.',
+              'Einen Wettbewerber exakt kopiert, ohne Preis oder Design zu verändern.',
+              'Nur während saisonaler Feiertage verfügbar ist und danach wieder verschwindet.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum ist eine langfristige Vision im Innovationsmanagement wichtig?',
+            options: [
+              'Sie gibt Richtung vor und stellt sicher, dass Innovationsaktivitäten die Unternehmensziele unterstützen.',
+              'Sie steigert kurzfristige Gewinne durch Kürzung von Forschungsetats und Marketingausgaben.',
+              'Sie macht jeden Versuch und Irrtum überflüssig und verhindert Fehlschläge vollständig.',
+              'Sie garantiert, dass alle Beschäftigten jeder Entscheidung ohne Diskussion zustimmen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was beinhaltet die „Suchfeldanalyse“ im St. Galler Modell?',
+            options: [
+              'Das Identifizieren potenzieller Technologien, Märkte und Trends für Innovationen.',
+              'Die Untersuchung der Sitzordnung im Büro, um die Zusammenarbeit zu verbessern.',
+              'Das Studium nur der Finanzberichte der letzten zehn Betriebsjahre.',
+              'Die Verhandlung von Lieferantenverträgen zur Sicherung niedriger Rohstoffpreise.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Was meint das Element „Kernkompetenzen“ im St. Galler Modell?',
+            options: [
+              'Die einzigartigen Stärken und Fähigkeiten, die einem Unternehmen einen Wettbewerbsvorteil verschaffen.',
+              'Das allgemeine Wissen über Buchhaltungsregeln und Steuerpflichten in verschiedenen Ländern.',
+              'Die Schwächen und Lücken, die in den Prozessen des Unternehmens behoben werden müssen.',
+              'Die persönlichen Hobbys der Vorstandsmitglieder, die nichts mit dem Geschäft zu tun haben.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Welche Aussage zu Imitationsinnovationen ist korrekt?',
+            options: [
+              'Sie übernehmen zentrale Merkmale bestehender Produkte, statt etwas völlig Neues zu schaffen.',
+              'Sie können immer patentiert werden, weil sie sich so stark von bisherigen Erfindungen unterscheiden.',
+              'Sie verschaffen automatisch den First‑Mover‑Vorteil auf dem Markt.',
+              'Sie erfordern stets neue wissenschaftliche Forschung, bevor sie produziert werden dürfen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Der „Markt‑Pull“‑Mechanismus der Innovation wird angetrieben durch:',
+            options: [
+              'Kundenbedürfnisse und Marktanforderungen, die nach neuen oder verbesserten Produkten verlangen.',
+              'Zufällige technologische Durchbrüche, die sich in Universitäten ereignen.',
+              'Investoren, die auf kurzfristige Gewinne statt langfristige Entwicklung drängen.',
+              'Gesetzliche Vorgaben, die Preise und Produktionsmengen für alle Branchen festlegen.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum ist das Wissen über interne Fähigkeiten und Kompetenzen wichtig im Innovationsmanagement?',
+            options: [
+              'Es hilft, bestehende Stärken zu nutzen, um neue Technologien und Produkte zu entwickeln.',
+              'Es erlaubt Managern, die Fähigkeiten der Mitarbeitenden zu ignorieren und alles auszulagern.',
+              'Es stellt sicher, dass externe Berater alle Entscheidungen über Forschungsprojekte treffen.',
+              'Es verringert die Notwendigkeit, Personal zu schulen, da neues Wissen unwichtig ist.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Ein häufiger Grund für das Scheitern vieler Innovationen ist:',
+            options: [
+              'Es gibt zu wenig Marktbedarf oder Nutzerakzeptanz für das neue Angebot.',
+              'Es steht zu viel Kapital zur Verfügung, was zur Finanzierung jeder Idee führt.',
+              'Die Lieferkette ist so effizient, dass Produkte zu schnell geliefert werden.',
+              'Personen übernehmen neue Produkte sofort ohne jeglichen Widerstand.'
+            ],
+            answer: 0
+          },
+          {
+            question: 'Warum sind Frühadopter in der Diffusionsphase wichtig?',
+            options: [
+              'Sie dienen als Meinungsführer und helfen, Innovationen in breitere Gruppen zu tragen.',
+              'Sie blockieren die Übernahme, indem sie jedes neue Merkmal kritisieren und Experimente verweigern.',
+              'Sie warten immer, bis ein Produkt Mainstream ist, bevor sie es kaufen.',
+              'Sie kopieren die Ideen der Innovatoren, teilen ihre Erfahrungen jedoch nie mit anderen.'
+            ],
+            answer: 0
+          }
+        ]
+      };
+
+      // Globale Fortschrittswerte
+      const totalQuestions = Object.keys(questionData).length * 10;
+      const progress = {
+        correct: 0,
+        wrong: 0
+      };
+
+      // HTML‑Elemente sammeln
+      const startPage = document.getElementById('startPage');
+      const unitSelect = document.getElementById('unitSelect');
+      const unitButtons = document.getElementById('unitButtons');
+      const loadingScreen = document.getElementById('loadingScreen');
+      const quizContainer = document.getElementById('quizContainer');
+      const questionArea = document.getElementById('questionArea');
+      const roundProgress = document.getElementById('roundProgress');
+      const resultContainer = document.getElementById('resultContainer');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultScore = document.getElementById('resultScore');
+      const resultGif = document.getElementById('resultGif');
+      const totalCorrectBar = document.getElementById('totalCorrectBar');
+      const totalWrongBar = document.getElementById('totalWrongBar');
+      const totalRemainingBar = document.getElementById('totalRemainingBar');
+      const totalCorrectCount = document.getElementById('totalCorrectCount');
+      const totalWrongCount = document.getElementById('totalWrongCount');
+      const totalRemainingCount = document.getElementById('totalRemainingCount');
+
+      // GIF‑Listen nach Ergebnis
+      const gifsSad = [
+        // Traurige Gifs aus quiz (4).html
+        'https://media.giphy.com/media/3OhXBaoR1tVPW/giphy.gif',
+        'https://media.giphy.com/media/HSvpy6Jk396SI/giphy.gif',
+        'https://media.giphy.com/media/7p3e2WCM0VEnm/giphy.gif'
+      ];
+      const gifsNeutral = [
+        // Neutrale Gifs aus quiz (4).html
+        'https://media.giphy.com/media/UuB5mPL27mn3UbF4pO/giphy.gif',
+        'https://media.giphy.com/media/RGjdQ8D1vVjvAnOYG6/giphy.gif',
+        'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif'
+      ];
+      const gifsHappy = [
+        // Glückliche Gifs aus quiz (4).html
+        'https://media.giphy.com/media/E6AKG0k1r2vx6/giphy.gif',
+        'https://media.giphy.com/media/SA613Nxg1h6zO1nRsg/giphy.gif'
+      ];
+
+      // Zustände für die aktuelle Runde
+      let currentUnit = null;
+      let currentQuestions = [];
+      let currentIndex = 0;
+      let currentCorrect = 0;
+      let currentWrong = 0;
+
+      // Initialisierung
+      function init() {
+        // Buttons für die Einheiten dynamisch erzeugen
+        unitButtons.innerHTML = '';
+        Object.keys(questionData).forEach(key => {
+          const btn = document.createElement('button');
+          btn.textContent = key.replace('unit', 'Einheit ');
+          btn.addEventListener('click', () => startQuiz(key));
+          unitButtons.appendChild(btn);
+        });
+        updateTotalProgress();
+        showStart();
+      }
+
+      // Anzeige der Startseite
+      function showStart() {
+        hideAll();
+        startPage.style.display = 'block';
+      }
+
+      // Anzeige der Einheitenauswahl
+      function showUnitSelect() {
+        hideAll();
+        unitSelect.style.display = 'block';
+      }
+
+      // Ladebildschirmsteuerung
+      function showLoading() {
+        loadingScreen.style.display = 'flex';
+      }
+      function hideLoading() {
+        loadingScreen.style.display = 'none';
+      }
+
+      // Anzeige des Quiz
+      function showQuiz() {
+        hideAll();
+        quizContainer.style.display = 'block';
+        // Titel aktualisieren
+        document.getElementById('quizTitle').textContent = `Fragen zu ${currentUnit.replace('unit','Einheit ')}`;
+        displayQuestion();
+      }
+
+      // Anzeige des Ergebnisses
+      function showResult() {
+        hideAll();
+        resultContainer.style.display = 'block';
+        resultTitle.textContent = `Ergebnis für ${currentUnit.replace('unit','Einheit ')}`;
+        resultScore.textContent = `Du hast ${currentCorrect} von 10 Punkten erreicht.`;
+        // Passende GIFs basierend auf der Punktzahl auswählen
+        let gifArray;
+        if (currentCorrect <= 5) {
+          gifArray = gifsSad;
+        } else if (currentCorrect <= 8) {
+          gifArray = gifsNeutral;
+        } else {
+          gifArray = gifsHappy;
+        }
+        const gifUrl = gifArray[Math.floor(Math.random() * gifArray.length)];
+        resultGif.src = gifUrl;
+      }
+
+      // Aktualisiert die Gesamtfortschrittsanzeigen
+      function updateTotalProgress() {
+        const answered = progress.correct + progress.wrong;
+        const remaining = totalQuestions - answered;
+        totalCorrectCount.textContent = progress.correct;
+        totalWrongCount.textContent = progress.wrong;
+        totalRemainingCount.textContent = remaining;
+        const correctPercent = (progress.correct / totalQuestions) * 100;
+        const wrongPercent = (progress.wrong / totalQuestions) * 100;
+        const remainingPercent = 100 - correctPercent - wrongPercent;
+        totalCorrectBar.style.width = `${correctPercent}%`;
+        totalWrongBar.style.width = `${wrongPercent}%`;
+        totalRemainingBar.style.width = `${remainingPercent}%`;
+        // Balken übereinanderlegen
+        totalCorrectBar.style.zIndex = 3;
+        totalWrongBar.style.zIndex = 2;
+        totalRemainingBar.style.zIndex = 1;
+      }
+
+      // Aktualisiert die Rundenvortschrittsanzeigen
+      function updateRoundProgress() {
+        const answered = currentCorrect + currentWrong;
+        const remaining = currentQuestions.length - answered;
+        roundProgress.innerHTML = '';
+        const barContainer = document.createElement('div');
+        barContainer.className = 'roundBarContainer';
+        const correctBar = document.createElement('div');
+        correctBar.className = 'roundCorrect';
+        const wrongBar = document.createElement('div');
+        wrongBar.className = 'roundWrong';
+        const remainingBar = document.createElement('div');
+        remainingBar.className = 'roundRemaining';
+        const correctPercent = (currentCorrect / currentQuestions.length) * 100;
+        const wrongPercent = (currentWrong / currentQuestions.length) * 100;
+        const remainingPercent = 100 - correctPercent - wrongPercent;
+        correctBar.style.width = `${correctPercent}%`;
+        wrongBar.style.width = `${wrongPercent}%`;
+        remainingBar.style.width = `${remainingPercent}%`;
+        correctBar.style.zIndex = 3;
+        wrongBar.style.zIndex = 2;
+        remainingBar.style.zIndex = 1;
+        barContainer.appendChild(correctBar);
+        barContainer.appendChild(wrongBar);
+        barContainer.appendChild(remainingBar);
+        const info = document.createElement('p');
+        info.innerHTML = `<strong>Richtig: ${currentCorrect} / 10</strong> | <strong>Falsch: ${currentWrong} / 10</strong> | <strong>Offen: ${remaining} / 10</strong>`;
+        roundProgress.appendChild(barContainer);
+        roundProgress.appendChild(info);
+      }
+
+      // Blendet alle Container aus
+      function hideAll() {
+        startPage.style.display = 'none';
+        unitSelect.style.display = 'none';
+        quizContainer.style.display = 'none';
+        resultContainer.style.display = 'none';
+      }
+
+      // Startet eine Quizrunde
+      function startQuiz(unitKey) {
+        currentUnit = unitKey;
+        // Fragen kopieren und mischen
+        currentQuestions = JSON.parse(JSON.stringify(questionData[unitKey]));
+        shuffleArray(currentQuestions);
+        currentIndex = 0;
+        currentCorrect = 0;
+        currentWrong = 0;
+        showLoading();
+        setTimeout(() => {
+          hideLoading();
+          showQuiz();
+        }, 800);
+      }
+
+      // Zeigt die aktuelle Frage an
+      function displayQuestion() {
+        if (currentIndex >= currentQuestions.length) {
+          // Runde abgeschlossen
+          updateTotalProgress();
+          showResult();
+          return;
+        }
+        updateRoundProgress();
+        const q = currentQuestions[currentIndex];
+        questionArea.innerHTML = '';
+        const questionEl = document.createElement('div');
+        questionEl.className = 'question';
+        questionEl.textContent = q.question;
+        questionArea.appendChild(questionEl);
+        const answerContainer = document.createElement('div');
+        answerContainer.className = 'answers';
+        const optionIndices = [0, 1, 2, 3];
+        shuffleArray(optionIndices);
+        optionIndices.forEach(idx => {
+          const ansDiv = document.createElement('div');
+          ansDiv.className = 'answer';
+          ansDiv.textContent = q.options[idx];
+          ansDiv.addEventListener('click', () => {
+            if (idx === q.answer) {
+              currentCorrect++;
+              progress.correct++;
+            } else {
+              currentWrong++;
+              progress.wrong++;
+            }
+            currentIndex++;
+            displayQuestion();
+          });
+          answerContainer.appendChild(ansDiv);
+        });
+        questionArea.appendChild(answerContainer);
+      }
+
+      // Mischt ein Array per Fisher‑Yates‑Algorithmus
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      // Event Listener
+      document.getElementById('startQuizBtn').addEventListener('click', showUnitSelect);
+      document.getElementById('backToStart').addEventListener('click', showStart);
+      document.getElementById('returnToStart').addEventListener('click', () => {
+        updateTotalProgress();
+        showStart();
+      });
+
+      // Initialisierung bei Seitenaufruf
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
